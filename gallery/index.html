@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glazers — AIMS Deck Layout Gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #040405; --card-bg: #1E1847; --primary: #5C5CC0;
+    --blue: #3AC2FF; --green: #40EE76; --red: #FF3666; --amber: #F5A623;
+    --white: #FFFFFF; --body: #C8C8D8; --muted: #8888AA; --border: rgba(92,92,192,0.35);
+  }
+  body { background: var(--bg); color: var(--white); font-family: 'Inter', sans-serif; font-weight: 300; min-height: 100vh; padding-bottom: 110px; }
+  header { padding: 28px 48px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; }
+  header span { font-size: 12px; color: var(--muted); display: block; margin-top: 3px; }
+  .iso-tag { background: rgba(92,92,192,0.2); border: 1px solid var(--primary); color: var(--blue); font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 20px; font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.06em; }
+  .section { padding: 36px 48px 20px; border-bottom: 1px solid var(--border); }
+  .section-label { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .slide-num { font-family: 'Space Grotesk', sans-serif; font-size: 10px; font-weight: 700; color: var(--blue); letter-spacing: 0.12em; text-transform: uppercase; background: rgba(58,194,255,0.1); padding: 3px 8px; border-radius: 10px; }
+  .slide-title { font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 500; color: var(--white); line-height: 1.3; }
+  .shape-tag { font-size: 10px; color: var(--muted); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 10px; margin-left: auto; white-space: nowrap; }
+  .carousel-wrapper { position: relative; }
+  .carousel { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 14px; scrollbar-width: thin; scrollbar-color: var(--primary) transparent; }
+  .carousel::-webkit-scrollbar { height: 3px; }
+  .carousel::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 2px; }
+  .scroll-btn { position: absolute; top: 50%; transform: translateY(-65%); width: 30px; height: 30px; background: rgba(92,92,192,0.85); border: none; border-radius: 50%; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; font-size: 16px; transition: background 0.15s; }
+  .scroll-btn:hover { background: var(--primary); }
+  .scroll-btn.left { left: -15px; } .scroll-btn.right { right: -15px; }
+  .card { flex: 0 0 320px; scroll-snap-align: start; cursor: pointer; border-radius: 8px; border: 2px solid transparent; transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s; position: relative; outline: none; }
+  .card:hover { transform: translateY(-3px); border-color: rgba(92,92,192,0.5); box-shadow: 0 8px 24px rgba(92,92,192,0.2); }
+  .card.selected { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), 0 8px 32px rgba(58,194,255,0.25); }
+  .card.selected::after { content: '✓ Selected'; position: absolute; top: 8px; right: 8px; background: var(--blue); color: #040405; font-size: 10px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; padding: 3px 8px; border-radius: 10px; z-index: 5; }
+  .slide-preview { width: 320px; height: 180px; background: var(--card-bg); border-radius: 6px; overflow: hidden; position: relative; pointer-events: none; }
+  .card-meta { padding: 8px 2px 2px; display: flex; justify-content: space-between; align-items: center; }
+  .card-label { font-size: 11px; font-family: 'Space Grotesk', sans-serif; font-weight: 500; color: var(--body); }
+  .card-style { font-size: 10px; color: var(--muted); }
+  .tooltip { display: none; position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); background: #0E0D2A; border: 1px solid var(--border); color: var(--body); font-size: 11px; line-height: 1.6; padding: 10px 14px; border-radius: 8px; width: 240px; z-index: 20; pointer-events: none; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+  .card:hover .tooltip { display: block; }
+  .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(4,4,5,0.96); backdrop-filter: blur(16px); border-top: 1px solid var(--border); padding: 14px 48px; display: flex; align-items: center; gap: 16px; z-index: 100; }
+  .counter { font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: var(--muted); }
+  .counter strong { color: var(--blue); }
+  .btn { padding: 10px 22px; border-radius: 7px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-preview { background: transparent; border: 1px solid var(--primary); color: var(--white); margin-left: auto; }
+  .btn-confirm { background: var(--green); color: #040405; }
+  .btn-confirm:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(4,4,5,0.9); z-index: 200; align-items: center; justify-content: center; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #0E0D2A; border: 1px solid var(--border); border-radius: 12px; padding: 28px 32px; max-width: 560px; width: 90%; max-height: 80vh; overflow-y: auto; }
+  .modal h2 { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; margin-bottom: 8px; color: var(--green); }
+  .modal p { font-size: 13px; color: var(--body); margin-bottom: 14px; line-height: 1.7; }
+  .modal pre { background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 6px; padding: 14px; font-size: 11px; color: var(--blue); overflow-x: auto; margin-bottom: 18px; white-space: pre-wrap; }
+  .modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
+  .btn-close { background: transparent; border: 1px solid var(--border); color: var(--body); padding: 8px 18px; border-radius: 6px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; cursor: pointer; }
+  .btn-download { background: var(--green); color: #040405; padding: 8px 18px; border-radius: 6px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; border: none; }
+  .preview-modal { display: none; position: fixed; inset: 0; background: rgba(4,4,5,0.97); z-index: 200; overflow-y: auto; padding: 36px 48px; }
+  .preview-modal.open { display: block; }
+  .preview-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+  .preview-modal-header h2 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; }
+  .preview-slides { display: flex; flex-direction: column; gap: 24px; align-items: center; }
+  .preview-slide-wrap { width: 100%; max-width: 960px; }
+  .preview-slide-wrap .slide-preview { width: 100%; height: auto; aspect-ratio: 16/9; }
+  .preview-label { font-size: 12px; color: var(--muted); margin-top: 8px; font-family: 'Space Grotesk', sans-serif; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Glazers · AIMS Implementation Update</h1>
+    <span>Select one layout per slide · ISO 42001 · July 2026</span>
+  </div>
+  <span class="iso-tag">ISO 42001</span>
+</header>
+
+<div id="sections"></div>
+
+<div class="bottom-bar">
+  <span class="counter"><strong id="sel-count">0</strong> of 4 slides selected</span>
+  <button class="btn btn-preview" onclick="openPreview()">👁 Preview deck</button>
+  <button class="btn btn-confirm" id="confirm-btn" disabled onclick="confirmSelections()">Confirm selections →</button>
+</div>
+
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal">
+    <h2>Selections confirmed ✓</h2>
+    <p>Copy the JSON below and paste it back to Claude, or download <code>selections.json</code> and tell Claude you're ready to fill content.</p>
+    <pre id="selections-json"></pre>
+    <div class="modal-btns">
+      <button class="btn-close" onclick="closeModal()">Close</button>
+      <button class="btn-download" onclick="downloadSelections()">Download selections.json</button>
+    </div>
+  </div>
+</div>
+
+<div class="preview-modal" id="preview-modal">
+  <div class="preview-modal-header">
+    <h2>Full deck preview — <span id="preview-sel-count">0</span> of 4 selected</h2>
+    <button class="btn-close" onclick="closePreview()">✕ Close</button>
+  </div>
+  <div class="preview-slides" id="preview-slides"></div>
+</div>
+
+<script>
+// ─── ICONS ──────────────────────────────────────────────────────────────────
+const IC = {
+  shield:       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>`,
+  lock:         `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  'file-text':  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>`,
+  'circle-check':`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`,
+  clock:        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
+  compass:      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg>`,
+  'git-branch': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></svg>`,
+  target:       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+  flag:         `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg>`,
+  rocket:       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg>`,
+  cpu:          `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M17 2v2M7 2v2M17 20v2M7 20v2M2 7h2M20 7h2M2 17h2M20 17h2"/></svg>`,
+  activity:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>`,
+  'arrow-right':`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+  layers:       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>`,
+  clipboard:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>`
+};
+
+function ic(name, sz=14, col='#3AC2FF') {
+  return `<span style="display:inline-flex;align-items:center;color:${col};width:${sz}px;height:${sz}px;flex-shrink:0;">${IC[name]||''}</span>`;
+}
+
+// ─── SLIDES & VARIANTS ───────────────────────────────────────────────────────
+const SLIDES = [
+  { number:1, title:'AIMS Implementation Update', shape:'title' },
+  { number:2, title:'ISO 42001 Governance Framework Is Established and Signed Off', shape:'narrative' },
+  { number:3, title:'6 of 8 System Impact Assessments Complete Per Signed-Off Procedure', shape:'status-update' },
+  { number:4, title:'Key Next Steps to Maintain ISO 42001 Momentum', shape:'process-flow' }
+];
+
+const VARIANTS = {
+  1: [
+    { id:'1-1', label:'Bold Left',      style:'icon-accent',  desc:'Vertical purple accent bar, oversized title, ISO pill tag, company and date pinned bottom-right.' },
+    { id:'1-2', label:'Centred Hero',   style:'icon-accent',  desc:'Shield icon top-centre, large centred title, ISO pill, gradient glow behind icon.' },
+    { id:'1-3', label:'Split Panel',    style:'icon-driven',  desc:'Left 42% solid-purple panel with title. Right dark panel with oversized ghost shield + ISO tag.' },
+    { id:'1-4', label:'Diagonal Cut',   style:'infographic',  desc:'Diagonal colour split. Title bottom-left on dark. Ghost ISO badge top-right on purple.' },
+    { id:'1-5', label:'Full-Bleed Rule',style:'icon-accent',  desc:'Full-width accent rule bisects slide. Compact company/ISO line above; giant title below.' }
+  ],
+  2: [
+    { id:'2-1', label:'Stat Trio',      style:'icon-accent',  desc:'Three large stat cards — 4 Policies, 10 Procedures, 14 Artefacts — with supporting detail.' },
+    { id:'2-2', label:'Icon Cards',     style:'icon-driven',  desc:'Three icon-driven cards: lock/file/check. Number, label, status, and evidence text per card.' },
+    { id:'2-3', label:'Split Evidence', style:'icon-accent',  desc:'Left narrative text with accent rule. Right accent panel showing the 4/10 split prominently.' },
+    { id:'2-4', label:'Evidence List',  style:'icon-accent',  desc:'Detailed checklist with green checks: each artefact listed with status and sign-off note.' },
+    { id:'2-5', label:'Headline',       style:'icon-accent',  desc:'Classic consulting: action title, left-rule, three substantial evidence bullets, stat callout box.' }
+  ],
+  3: [
+    { id:'3-1', label:'Status Grid',    style:'icon-accent',   desc:'2×4 card grid. Green left-border + full text for complete. Amber + % progress for in-progress.' },
+    { id:'3-2', label:'Split Status',   style:'icon-driven',   desc:'Left green panel (6 complete with detail). Right amber panel (2 in progress with context).' },
+    { id:'3-3', label:'Dashboard',      style:'icon-accent',   desc:'Big 6/8 counter + animated progress bar + full system list with status and owner placeholder.' },
+    { id:'3-4', label:'Data Table',     style:'icon-accent',   desc:'Full table: System | Type | SIA Status | Procedure Ref | Completion Date.' },
+    { id:'3-5', label:'Swimlane',       style:'infographic',   desc:'Two bold swimlanes with chip tags. Summary stats anchored top-right.' }
+  ],
+  4: [
+    { id:'4-1', label:'Step Cards',     style:'icon-driven',  desc:'Six numbered icon cards 3×2 with action title + one-line detail per step.' },
+    { id:'4-2', label:'Timeline',       style:'infographic',  desc:'Left spine timeline, icon nodes, step title + sub-text right. Near/mid-term phased.' },
+    { id:'4-3', label:'Priority List',  style:'icon-accent',  desc:'Six rows: icon, bold action title, clause reference, one-line detail. Dense but readable.' },
+    { id:'4-4', label:'Two Phase',      style:'icon-accent',  desc:'Left: Immediate (2 steps). Right: Ongoing (4 steps). Divider, phase labels, clause refs.' },
+    { id:'4-5', label:'Chevron Flow',   style:'infographic',  desc:'Six chevrons in 2 rows of 3. Icon + label + ISO clause ref per chevron.' }
+  ]
+};
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const SYSTEMS = [
+  { name:'HR Agent',              type:'Internal AI',  status:'complete',     date:'Jun 2026' },
+  { name:'JD Agent',              type:'Internal AI',  status:'complete',     date:'Jun 2026' },
+  { name:'Risk Assessment Agent', type:'Internal AI',  status:'complete',     date:'Jul 2026' },
+  { name:'Marketing Agent',       type:'Internal AI',  status:'complete',     date:'Jul 2026' },
+  { name:'Claude',                type:'Third-party',  status:'complete',     date:'Jul 2026' },
+  { name:'ChatGPT Enterprise',    type:'Third-party',  status:'complete',     date:'Jul 2026' },
+  { name:'Prompt Engineer',       type:'Internal AI',  status:'in-progress',  date:'Aug 2026' },
+  { name:'Comms Agent',           type:'Internal AI',  status:'in-progress',  date:'Aug 2026' }
+];
+
+const STEPS = [
+  { num:'01', title:'Complete Remaining SIAs',         detail:'Prompt Engineer & Comms Agent', clause:'Cl. 8.4', icon:'clipboard' },
+  { num:'02', title:'Risk Treatment Plans',             detail:'From SIA findings & risk register', clause:'Cl. 6.1', icon:'flag' },
+  { num:'03', title:'Internal AIMS Audit',              detail:'Evaluate conformance to ISO 42001', clause:'Cl. 9.2', icon:'target' },
+  { num:'04', title:'Management Review',                detail:'AIMS performance & objectives', clause:'Cl. 9.3', icon:'compass' },
+  { num:'05', title:'Address Nonconformities',          detail:'Corrective actions & improvements', clause:'Cl. 10.1', icon:'circle-check' },
+  { num:'06', title:'Certification Audit Prep',         detail:'Readiness for external assessment', clause:'Cl. 10.3', icon:'rocket' }
+];
+
+// ─── SLIDE RENDERS ───────────────────────────────────────────────────────────
+const R = {};
+
+// ── SLIDE 1: TITLE ───────────────────────────────────────────────────────────
+R['1-1'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:linear-gradient(135deg,#1A1540 0%,#1E1847 60%,#231e54 100%);overflow:hidden;font-family:'Inter',sans-serif;">
+  <div style="position:absolute;left:${14*s}px;top:0;bottom:0;width:${3*s}px;background:linear-gradient(180deg,#5C5CC0,#3AC2FF);"></div>
+  <div style="position:absolute;right:-${30*s}px;top:-${30*s}px;width:${130*s}px;height:${130*s}px;border-radius:50%;background:rgba(92,92,192,0.08);"></div>
+  <div style="position:absolute;right:${10*s}px;top:${10*s}px;width:${60*s}px;height:${60*s}px;border-radius:50%;background:rgba(58,194,255,0.04);"></div>
+  <div style="position:absolute;left:${26*s}px;top:${18*s}px;right:${16*s}px;">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:${7*s}px;font-weight:500;color:#3AC2FF;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:${8*s}px;">Glazers Consulting</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:${21*s}px;font-weight:700;color:#fff;line-height:1.1;margin-bottom:${12*s}px;">AIMS<br>Implementation<br>Update</div>
+    <div style="display:flex;align-items:center;gap:${6*s}px;flex-wrap:wrap;">
+      <div style="background:rgba(92,92,192,0.35);border:1px solid #5C5CC0;border-radius:20px;padding:${2.5*s}px ${9*s}px;font-size:${6.5*s}px;color:#3AC2FF;font-family:'Space Grotesk',sans-serif;font-weight:500;">ISO 42001</div>
+      <div style="background:rgba(64,238,118,0.15);border:1px solid rgba(64,238,118,0.4);border-radius:20px;padding:${2.5*s}px ${9*s}px;font-size:${6.5*s}px;color:#40EE76;font-family:'Space Grotesk',sans-serif;font-weight:500;">AI Management System</div>
+    </div>
+  </div>
+  <div style="position:absolute;right:${14*s}px;bottom:${20*s}px;text-align:right;">
+    <div style="font-size:${6.5*s}px;color:#8888AA;">July 2026</div>
+    <div style="font-size:${6*s}px;color:#555580;margin-top:${2*s}px;">Confidential</div>
+  </div>
+  <div style="position:absolute;left:${26*s}px;bottom:${10*s}px;font-size:${6*s}px;color:#555580;">Source: Glazers Consulting · Internal</div>
+</div>`;
+
+R['1-2'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:'Inter',sans-serif;">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-54%);width:${120*s}px;height:${120*s}px;border-radius:50%;background:radial-gradient(circle,rgba(92,92,192,0.25) 0%,transparent 70%);pointer-events:none;"></div>
+  <div style="position:absolute;top:0;left:0;right:0;height:${2*s}px;background:linear-gradient(90deg,transparent,#5C5CC0,#3AC2FF,transparent);"></div>
+  <div style="color:#5C5CC0;width:${32*s}px;height:${32*s}px;margin-bottom:${8*s}px;filter:drop-shadow(0 0 ${8*s}px rgba(92,92,192,0.6));">${IC.shield}</div>
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:${17*s}px;font-weight:700;color:#fff;line-height:1.15;padding:0 ${20*s}px;margin-bottom:${10*s}px;">AIMS Implementation<br>Update</div>
+  <div style="display:flex;gap:${6*s}px;margin-bottom:${6*s}px;">
+    <div style="background:rgba(92,92,192,0.3);border:1px solid #5C5CC0;border-radius:20px;padding:${2.5*s}px ${10*s}px;font-size:${6.5*s}px;color:#3AC2FF;font-family:'Space Grotesk',sans-serif;">ISO 42001</div>
+  </div>
+  <div style="font-size:${6.5*s}px;color:#8888AA;">Glazers Consulting · July 2026</div>
+  <div style="position:absolute;bottom:${8*s}px;font-size:${5.5*s}px;color:#444460;">Confidential · Source: Glazers Consulting</div>
+</div>`;
+
+R['1-3'] = (s) => `
+<div style="position:relative;width:100%;height:100%;overflow:hidden;display:flex;font-family:'Inter',sans-serif;">
+  <div style="width:42%;background:linear-gradient(160deg,#5C5CC0 0%,#4040A0 100%);display:flex;flex-direction:column;justify-content:center;padding:${14*s}px ${13*s}px;position:relative;overflow:hidden;">
+    <div style="position:absolute;bottom:-${20*s}px;left:-${20*s}px;width:${80*s}px;height:${80*s}px;border-radius:50%;background:rgba(255,255,255,0.06);"></div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:${6.5*s}px;color:rgba(255,255,255,0.55);letter-spacing:0.14em;text-transform:uppercase;margin-bottom:${7*s}px;">Glazers</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:${15*s}px;font-weight:700;color:#fff;line-height:1.15;margin-bottom:${10*s}px;">AIMS<br>Implementation<br>Update</div>
+    <div style="font-size:${6.5*s}px;color:rgba(255,255,255,0.5);">July 2026</div>
+  </div>
+  <div style="flex:1;background:#1E1847;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${10*s}px;position:relative;overflow:hidden;">
+    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:rgba(92,92,192,0.18);width:${80*s}px;height:${80*s}px;">${IC.shield}</div>
+    <div style="background:rgba(92,92,192,0.25);border:1px solid #5C5CC0;border-radius:${4*s}px;padding:${6*s}px ${10*s}px;text-align:center;z-index:1;">
+      <div style="font-size:${7*s}px;color:#3AC2FF;font-family:'Space Grotesk',sans-serif;font-weight:600;margin-bottom:${2*s}px;">ISO 42001</div>
+      <div style="font-size:${6*s}px;color:#8888AA;">AI Management System</div>
+    </div>
+    <div style="font-size:${6*s}px;color:#555580;z-index:1;">Confidential</div>
+  </div>
+  <div style="position:absolute;bottom:${8*s}px;right:${12*s}px;font-size:${5.5*s}px;color:#444460;">Source: Glazers Consulting</div>
+</div>`;
+
+R['1-4'] = (s) => `
+<div style="position:relative;width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;">
+  <div style="position:absolute;inset:0;background:linear-gradient(145deg,#1E1847 0%,#12102e 100%);"></div>
+  <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(to bottom right,rgba(92,92,192,0.12) 0%,transparent 60%);"></div>
+  <div style="position:absolute;top:0;right:0;width:55%;height:100%;overflow:hidden;">
+    <div style="position:absolute;top:50%;right:-${15*s}px;transform:translateY(-50%);color:rgba(92,92,192,0.18);width:${110*s}px;height:${110*s}px;">${IC.shield}</div>
+  </div>
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:${18*s}px ${20*s}px ${22*s}px;">
+    <div style="width:${32*s}px;height:${2*s}px;background:linear-gradient(90deg,#3AC2FF,#5C5CC0);margin-bottom:${10*s}px;border-radius:1px;"></div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:${19*s}px;font-weight:700;color:#fff;line-height:1.1;margin-bottom:${8*s}px;">AIMS Implementation<br>Update</div>
+    <div style="display:flex;align-items:center;gap:${8*s}px;">
+      <div style="font-size:${6.5*s}px;color:#8888AA;">Glazers Consulting</div>
+      <div style="width:${3*s}px;height:${3*s}px;border-radius:50%;background:#5C5CC0;"></div>
+      <div style="font-size:${6.5*s}px;color:#3AC2FF;">ISO 42001</div>
+      <div style="width:${3*s}px;height:${3*s}px;border-radius:50%;background:#5C5CC0;"></div>
+      <div style="font-size:${6.5*s}px;color:#8888AA;">July 2026</div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:${8*s}px;right:${14*s}px;font-size:${5.5*s}px;color:#333350;">Confidential</div>
+</div>`;
+
+R['1-5'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;font-family:'Inter',sans-serif;">
+  <div style="position:absolute;top:0;left:0;right:0;height:${2*s}px;background:linear-gradient(90deg,#5C5CC0,#3AC2FF 50%,transparent);"></div>
+  <div style="position:absolute;inset:0;padding:${16*s}px ${18*s}px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:${8*s}px;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:${7*s}px;font-weight:600;color:#3AC2FF;letter-spacing:0.1em;text-transform:uppercase;">Glazers Consulting</div>
+      <div style="display:flex;gap:${5*s}px;">
+        <div style="background:rgba(92,92,192,0.25);border:1px solid rgba(92,92,192,0.5);border-radius:10px;padding:${1.5*s}px ${7*s}px;font-size:${6*s}px;color:#8888AA;font-family:'Space Grotesk',sans-serif;">ISO 42001</div>
+        <div style="background:rgba(64,238,118,0.1);border:1px solid rgba(64,238,118,0.3);border-radius:10px;padding:${1.5*s}px ${7*s}px;font-size:${6*s}px;color:#40EE76;font-family:'Space Grotesk',sans-serif;">AIMS</div>
+      </div>
+    </div>
+    <div style="height:${1.5*s}px;background:rgba(92,92,192,0.5);margin-bottom:${12*s}px;"></div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:${24*s}px;font-weight:700;color:#fff;line-height:1.05;margin-bottom:${10*s}px;">AIMS<br>Implementation<br>Update</div>
+    <div style="font-size:${6.5*s}px;color:#8888AA;">July 2026 · Confidential</div>
+  </div>
+  <div style="position:absolute;bottom:${8*s}px;left:${18*s}px;font-size:${5.5*s}px;color:#333350;">Source: Glazers Consulting · Internal</div>
+</div>`;
+
+// ── SLIDE 2: NARRATIVE ───────────────────────────────────────────────────────
+R['2-1'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:linear-gradient(160deg,#1E1847,#171435);overflow:hidden;padding:${10*s}px ${14*s}px;font-family:'Inter',sans-serif;">
+  <div style="position:absolute;top:0;left:0;right:0;height:${1.5*s}px;background:linear-gradient(90deg,transparent,#5C5CC0,transparent);"></div>
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:${8*s}px;font-weight:600;color:#fff;margin-bottom:${4*s}px;line-height:1.3;">ISO 42001 Governance Framework Is<br>Established and Signed Off</div>
+  <div style="font-size:${6.5*s}px;color:#8888AA;margin-bottom:${10*s}px;">4 policies · 10 procedures · All formally reviewed and signed off</div>
+  <div style="display:flex;gap:${7*s}px;">
+    <div style="flex:1;background:rgba(58,194,255,0.07);border:1px solid rgba(58,194,255,0.25);border-radius:${5*s}px;padding:${9*s}px ${7*s}px;position:relative;overflow:hidden;">
+      <div style="position:absolute;top:-${10*s}px;right:-${10*s}px;width:${40*s}px;height:${40*s}px;border-radius:50%;background:rgba(58,194,255,0.06);"></div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:${30*s}px;font-weight:700;color:#3AC2FF;line-height:1;margin-bottom:${2*s}px;">4</div>
+      <div style="font-size:${7.5*s}px;color:#fff;font-weight:500;font-family:'Space Grotesk',sans-serif;margin-bottom:${3*s}px;">Policies</div>
+      <div style="font-size:${6*s}px;color:#8888AA;line-height:1.4;">Developed, reviewed<br>&amp; formally signed off</div>
+      <div style="margin-top:${5*s}px;display:flex;align-items:center;gap:${3*s}px;"><div style="width:${5*s}px;height:${5*s}px;border-radius:50%;background:#40EE76;"></div><div style="font-size:${5.5*s}px;color:#40EE76;">Complete</div></div>
+    </div>
+    <div style="flex:1;background:rgba(92,92,192,0.1);border:1px solid rgba(92,92,192,0.35);border-radius:${5*s}px;padding:${9*s}px ${7*s}px;position:relative;overflow:hidden;">
+      <div style="position:absolute;top:-${10*s}px;right:-${10*s}px;width:${40*s}px;height:${40*s}px;border-radius:50%;background:rgba(92,92,192,0.08);"></div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:${30*s}px;font-weight:700;color:#5C5CC0;line-height:1;margin-bottom:${2*s}px;">10</div>
+      <div style="font-size:${7.5*s}px;color:#fff;font-weight:500;font-family:'Space Grotesk',sans-serif;margin-bottom:${3*s}px;">Procedures</div>
+      <div style="font-size:${6*s}px;color:#8888AA;line-height:1.4;">Developed, reviewed<br>&amp; formally signed off</div>
+      <div style="margin-top:${5*s}px;display:flex;align-items:center;gap:${3*s}px;"><div style="width:${5*s}px;height:${5*s}px;border-radius:50%;background:#40EE76;"></div><div style="font-size:${5.5*s}px;color:#40EE76;">Complete</div></div>
+    </div>
+    <div style="flex:1;background:rgba(64,238,118,0.07);border:1px solid rgba(64,238,118,0.25);border-radius:${5*s}px;padding:${9*s}px ${7*s}px;position:relative;overflow:hidden;">
+      <div style="color:#40EE76;width:${18*s}px;height:${18*s}px;margin-bottom:${4*s}px;">${IC['circle-check']}</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:${7.5*s}px;font-weight:600;color:#fff;margin-bottom:${3*s}px;">Doc Control</div>
+      <div style="font-size:${6*s}px;color:#8888AA;line-height:1.4;">Version-controlled<br>document repository<br>active and in use</div>
+      <div style="margin-top:${5*s}px;display:flex;align-items:center;gap:${3*s}px;"><div style="width:${5*s}px;height:${5*s}px;border-radius:50%;background:#40EE76;"></div><div style="font-size:${5.5*s}px;color:#40EE76;">Active</div></div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:${7*s}px;left:${14*s}px;font-size:${5.5*s}px;color:#555580;">Source: Glazers · AIMS Document Register · Jul 2026</div>
+</div>`;
+
+R['2-2'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${10*s}px ${14*s}px;font-family:'Inter',sans-serif;">
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:${8*s}px;font-weight:600;color:#fff;margin-bottom:${3*s}px;line-height:1.3;">ISO 42001 Governance Framework Is Established and Signed Off</div>
+  <div style="font-size:${6*s}px;color:#8888AA;margin-bottom:${9*s}px;">All artefacts developed, independently reviewed, and formally signed off</div>
+  <div style="display:flex;gap:${7*s}px;">
+    ${[
+      { ic:'lock',       col:'#3AC2FF', num:'4',  label:'Policies',   sub:'AI Use Policy · Risk Policy · Data Governance · Vendor AI Policy', status:'Signed off', bg:'rgba(58,194,255,0.08)', br:'rgba(58,194,255,0.3)' },
+      { ic:'file-text',  col:'#5C5CC0', num:'10', label:'Procedures',  sub:'SIA · Change Mgmt · Incident Response · Audit · + 6 more', status:'Signed off', bg:'rgba(92,92,192,0.1)', br:'rgba(92,92,192,0.35)' },
+      { ic:'circle-check',col:'#40EE76',num:'14', label:'Artefacts',   sub:'Total governance artefacts under version control', status:'Active', bg:'rgba(64,238,118,0.07)', br:'rgba(64,238,118,0.3)' }
+    ].map(c=>`
+      <div style="flex:1;background:${c.bg};border:1px solid ${c.br};border-radius:${5*s}px;padding:${8*s}px ${7*s}px;display:flex;flex-direction:column;gap:${4*s}px;">
+        <div style="display:flex;align-items:center;gap:${5*s}px;">
+          <div style="color:${c.col};width:${15*s}px;height:${15*s}px;">${IC[c.ic]}</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:${8*s}px;font-weight:700;color:${c.col};">${c.num}</div>
+        </div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:${7.5*s}px;font-weight:600;color:#fff;">${c.label}</div>
+        <div style="font-size:${5.5*s}px;color:#8888AA;line-height:1.45;flex:1;">${c.sub}</div>
+        <div style="display:flex;align-items:center;gap:${3*s}px;padding-top:${3*s}px;border-top:1px solid rgba(255,255,255,0.06);">
+          <div style="width:${5*s}px;height:${5*s}px;border-radius:50%;background:#40EE76;"></div>
+          <div style="font-size:${5.5*s}px;color:#40EE76;">${c.status}</div>
+        </div>
+      </div>`).join('')}
+  </div>
+  <div style="position:absolute;bottom:${7*s}px;left:${14*s}px;font-size:${5.5*s}px;color:#555580;">Source: Glazers · AIMS Document Register · Jul 2026</div>
+</div>`;
+
+R['2-3'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;display:flex;font-family:'Inter',sans-serif;">
+  <div style="flex:1;padding:${12*s}px ${14*s}px;display:flex;flex-direction:column;justify-content:center;">
+    <div style="width:${24*s}px;height:${2.5*s}px;background:linear-gradient(90deg,#5C5CC0,#3AC2FF);border-radius:1px;margin-bottom:${9*s}px;"></div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:${9*s}px;font-weight:600;color:#fff;line-height:1.3;margin-bottom:${10*s}px;">ISO 42001 Governance Framework Is Established and Signed Off</div>
+    <div style="display:flex;flex-direction:column;gap:${5*s}px;">
+      <div style="font-size:${6.5*s}px;color:#C8C8D8;display:flex;gap:${5*s}px;align-items:flex-start;"><div style="color:#40EE76;width:${10*s}px;height:${10*s}px;margin-top:${1*s}px;flex-shrink:0;">${IC['circle-check']}</div><div>4 AI-related <span style="color:#3AC2FF;font-weight:500;">policies</span> developed, reviewed and formally signed off</div></div>
+      <div style="font-size:${6.5*s}px;color:#C8C8D8;display:flex;gap:${5*s}px;align-items:flex-start;"><div style="color:#40EE76;width:${10*s}px;height:${10*s}px;margin-top:${1*s}px;flex-shrink:0;">${IC['circle-check']}</div><div>10 supporting <span style="color:#3AC2FF;font-weight:500;">procedures</span> developed, reviewed and formally signed off</div></div>
+      <div style="font-size:${6.5*s}px;color:#C8C8D8;display:flex;gap:${5*s}px;align-items:flex-start;"><div style="color:#40EE76;width:${10*s}px;height:${10*s}px;margin-top:${1*s}px;flex-shrink:0;">${IC['circle-check']}</div><div>All 14 artefacts under <span style="color:#3AC2FF;font-weight:500;">version-controlled</span> document management</div></div>
+    </div>
+  </div>
+  <div style="width:${95*s}px;background:linear-gradient(180deg,rgba(92,92,192,0.2),rgba(58,194,255,0.1));border-left:1px solid rgba(92,92,192,0.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${6*s}px;padding:${12*s}px ${8*s}px;">
+    <div style="text-align:center;padding:${6*s}px;border-bottom:1px solid rgba(92,92,192,0.3);width:100%;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:${26*s}px;font-weight:700;color:#3AC2FF;line-height:1;">4</div>
+      <div style="font-size:${6.5*s}px;color:#C8C8D8;margin-top:${2*s}px;">Policies</div>
+      <div style="font-size:${5.5*s}px;color:#40EE76;">Signed off</div>
+    </div>
+    <div style="text-align:center;padding:${6*s}px;width:100%;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:${26*s}px;font-weight:700;color:#5C5CC0;line-height:1;">10</div>
+      <div style="font-size:${6.5*s}px;color:#C8C8D8;margin-top:${2*s}px;">Procedures</div>
+      <div style="font-size:${5.5*s}px;color:#40EE76;">Signed off</div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:${7*s}px;left:${14*s}px;font-size:${5.5*s}px;color:#555580;">Source: Glazers · AIMS Document Register · Jul 2026</div>
+</div>`;
+
+R['2-4'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${10*s}px ${14*s}px ${10*s}px ${20*s}px;font-family:'Inter',sans-serif;">
+  <div style="position:absolute;left:${14*s}px;top:${9*s}px;bottom:${18*s}px;width:${2*s}px;background:rgba(92,92,192,0.5);"></div>
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:${8.5*s}px;font-weight:600;color:#fff;margin-bottom:${4*s}px;line-height:1.3;">ISO 42001 Governance Framework Is Established and Signed Off</div>
+  <div style="font-size:${6*s}px;color:#8888AA;margin-bottom:${10*s}px;">All artefacts formally reviewed and signed off · Under document control</div>
+  <div style="display:flex;flex-direction:column;gap:${6.5*s}px;">
+    ${[
+      ['AI Use Policy, Risk Policy, Data Governance Policy, Vendor AI Policy','4 Policies','complete'],
+      ['SIA Procedure, Change Mgmt, Incident Response, Audit, Training + 6 more','10 Procedures','complete'],
+      ['Document control system active, versioning and review cycles in place','Doc Control','complete'],
+      ['ISO 42001 conformance mapping completed and validated against requirements','ISO Alignment','complete']
+    ].map(([detail, label, status]) => `
+      <div style="display:flex;align-items:flex-start;gap:${7*s}px;">
+        <div style="color:#40EE76;width:${11*s}px;height:${11*s}px;flex-shrink:0;margin-top:${1*s}px;">${IC['circle-check']}</div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:${5*s}px;margin-bottom:${1.5*s}px;">
+            <div style="font-size:${6.5*s}px;font-weight:600;color:#fff;font-family:'Space Grotesk',sans-serif;">${label}</div>
+            <div style="font-size:${5.5*s}px;color:#40EE76;background:rgba(64,238,118,0.12);border:1px solid rgba(64,238,118,0.3);padding:${1*s}px ${5*s}px;border-radius:8px;">Signed off</div>
+          </div>
+          <div style="font-size:${5.8*s}px;color:#8888AA;line-height:1.4;">${detail}</div>
+        </div>
+      </div>`).join('')}
+  </div>
+  <div style="position:absolute;bottom:${7*s}px;left:${14*s}px;font-size:${5.5*s}px;color:#555580;">Source: Glazers · AIMS Document Register · Jul 2026</div>
+</div>`;
+
+R['2-5'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${10*s}px ${14*s}px;font-family:'Inter',sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:${8*s}px;">
+    <div style="flex:1;padding-left:${8*s}px;border-left:${3*s}px solid #5C5CC0;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:${9*s}px;font-weight:600;color:#fff;line-height:1.3;">ISO 42001 Governance Framework Is Established and Signed Off</div>
+    </div>
+    <div style="background:rgba(92,92,192,0.2);border:1px solid rgba(92,92,192,0.4);border-radius:${5*s}px;padding:${5*s}px ${9*s}px;text-align:center;margin-left:${10*s}px;flex-shrink:0;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:${14*s}px;font-weight:700;color:#3AC2FF;line-height:1;">14</div>
+      <div style="font-size:${5.5*s}px;color:#8888AA;">artefacts</div>
+      <div style="font-size:${5.5*s}px;color:#40EE76;">signed off</div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:${7*s}px;">
+    <div style="padding:${5*s}px ${8*s}px;background:rgba(255,255,255,0.03);border-radius:${3*s}px;border-left:${2*s}px solid #3AC2FF;">
+      <div style="font-size:${6.5*s}px;color:#C8C8D8;margin-bottom:${2*s}px;"><span style="color:#3AC2FF;font-weight:600;">4 Policies</span> — including AI Use, Risk Management, Data Governance, and Vendor AI Policy — have been developed, peer-reviewed, and formally signed off.</div>
+    </div>
+    <div style="padding:${5*s}px ${8*s}px;background:rgba(255,255,255,0.03);border-radius:${3*s}px;border-left:${2*s}px solid #5C5CC0;">
+      <div style="font-size:${6.5*s}px;color:#C8C8D8;margin-bottom:${2*s}px;"><span style="color:#5C5CC0;font-weight:600;">10 Procedures</span> — covering SIA execution, change management, incident response, internal audit, and training — are signed off and operationally active.</div>
+    </div>
+    <div style="padding:${5*s}px ${8*s}px;background:rgba(255,255,255,0.03);border-radius:${3*s}px;border-left:${2*s}px solid #40EE76;">
+      <div style="font-size:${6.5*s}px;color:#C8C8D8;"><span style="color:#40EE76;font-weight:600;">Document Control</span> — all 14 artefacts are held in a version-controlled repository with defined review cycles and owner accountability.</div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:${7*s}px;left:${14*s}px;font-size:${5.5*s}px;color:#555580;">Source: Glazers · AIMS Document Register · Jul 2026</div>
+</div>`;
+
+// ── SLIDE 3: STATUS UPDATE ───────────────────────────────────────────────────
+R['3-1'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${9*s}px ${12*s}px;font-family:'Inter',sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${7*s}px;">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:${8*s}px;font-weight:600;color:#fff;line-height:1.3;">6 of 8 System Impact Assessments Complete<br>Per Signed-Off Procedure</div>
+    <div style="text-align:right;flex-shrink:0;margin-left:${8*s}px;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:${18*s}px;font-weight:700;color:#3AC2FF;line-height:1;">6<span style="font-size:${10*s}px;color:#555580;">/8</span></div>
+      <div style="font-size:${5.5*s}px;color:#40EE76;">75% complete</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:${4*s}px;">
+    ${SYSTEMS.map(sys => `
+      <div style="background:${sys.status==='complete'?'rgba(64,238,118,0.06)':'rgba(245,166,35,0.06)'};border:1px solid ${sys.status==='complete'?'rgba(64,238,118,0.25)':'rgba(245,166,35,0.25)'};border-left:${3*s}px solid ${sys.status==='complete'?'#40EE76':'#F5A623'};border-radius:${3*s}px;padding:${4*s}px ${6*s}px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${1.5*s}px;">
+          <div style="font-size:${6.5*s}px;font-weight:500;color:#fff;font-family:'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%;">${sys.name}</div>
+          <div style="font-size:${5.5*s}px;color:${sys.status==='complete'?'#40EE76':'#F5A623'};white-space:nowrap;">${sys.status==='complete'?'✓ Done':'⏳ Active'}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <div style="font-size:${5.5*s}px;color:#8888AA;">${sys.type}</div>
+          <div style="font-size:${5.5*s}px;color:#555580;">${sys.date}</div>
+        </div>
+      </div>`).join('')}
+  </div>
+  <div style="position:absolute;bottom:${6*s}px;left:${12*s}px;font-size:${5.5*s}px;color:#555580;">Source: Glazers · SIA Register · Jul 2026</div>
+</div>`;
+
+R['3-2'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;font-family:'Inter',sans-serif;">
+  <div style="position:absolute;top:0;left:0;right:0;padding:${9*s}px ${12*s}px ${6*s}px;background:rgba(0,0,0,0.2);border-bottom:1px solid rgba(92,92,192,0.2);">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:${7.5*s}px;font-weight:600;color:#fff;line-height:1.3;">6 of 8 System Impact Assessments Complete Per Signed-Off Procedure</div>
+  </div>
+  <div style="position:absolute;top:${34*s}px;bottom:${18*s}px;left:0;right:0;display:flex;">
+    <div style="flex:1;background:rgba(64,238,118,0.05);border-right:1px solid rgba(64,238,118,0.15);padding:${8*s}px ${10*s}px;display:flex;flex-direction:column;gap:${4*s}px;">
+      <div style="display:flex;align-items:center;gap:${5*s}px;margin-bottom:${3*s}px;">
+        <div style="width:${7*s}px;height:${7*s}px;border-radius:50%;background:#40EE76;"></div>
+        <div style="font-size:${6.5*s}px;font-weight:600;color:#40EE76;font-family:'Space Grotesk',sans-serif;">Complete — 6 of 8</div>
+      </div>
+      ${SYSTEMS.filter(s=>s.status==='complete').map(sys=>`
+        <div style="background:rgba(64,238,118,0.07);border:1px solid rgba(64,238,118,0.2);border-radius:${3*s}px;padding:${3.5*s}px ${6*s}px;">
+          <div style="font-size:${6.5*s}px;color:#fff;font-family:'Space Grotesk',sans-serif;">${sys.name}</div>
+          <div style="font-size:${5.5*s}px;color:#8888AA;margin-top:${1*s}px;">${sys.type} · ${sys.date}</div>
+        </div>`).join('')}
+    </div>
+    <div style="flex:1;background:rgba(245,166,35,0.04);padding:${8*s}px ${10*s}px;display:flex;flex-direction:column;gap:${4*s}px;">
+      <div style="display:flex;align-items:center;gap:${5*s}px;margin-bottom:${3*s}px;">
+        <div style="width:${7*s}px;height:${7*s}px;border-radius:50%;background:#F5A623;"></div>
+        <div style="font-size:${6.5*s}px;font-weight:600;color:#F5A623;font-family:'Space Grotesk',sans-serif;">In Progress — 2 of 8</div>
+      </div>
+      ${SYSTEMS.filter(s=>s.status==='in-progress').map(sys=>`
+        <div style="background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.25);border-radius:${3*s}px;padding:${3.5*s}px ${6*s}px;">
+          <div style="font-size:${6.5*s}px;color:#fff;font-family:'Space Grotesk',sans-serif;">${sys.name}</div>
+          <div style="font-size:${5.5*s}px;color:#8888AA;margin-top:${1*s}px;">${sys.type} · Target: ${sys.date}</div>
+        </div>`).join('')}
+      <div style="margin-top:${4*s}px;background:rgba(245,166,35,0.05);border:1px dashed rgba(245,166,35,0.2);border-radius:${3*s}px;padding:${5*s}px ${6*s}px;">
+        <div style="font-size:${6*s}px;color:#8888AA;">SIAs in progress per the signed-off SIA Procedure (v1.0). Target completion: Aug 2026.</div>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:${6*s}px;left:${12*s}px;font-size:${5.5*s}px;color:#555580;">Source: Glazers · SIA Register · Jul 2026</div>
+</div>`;
+
+R['3-3'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${9*s}px ${12*s}px;font-family:'Inter',sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:${6*s}px;">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:${7.5*s}px;font-weight:600;color:#fff;line-height:1.3;max-width:55%;">6 of 8 System Impact Assessments Complete Per Signed-Off Procedure</div>
+    <div style="text-align:right;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:${28*s}px;font-weight:700;color:#3AC2FF;line-height:1;">6<span style="font-size:${14*s}px;color:#555580;">/8</span></div>
+      <div style="font-size:${6*s}px;color:#8888AA;">SIAs complete</div>
+    </div>
+  </div>
+  <div style="margin-bottom:${8*s}px;">
+    <div style="display:flex;justify-content:space-between;font-size:${5.5*s}px;color:#8888AA;margin-bottom:${2*s}px;"><span>0%</span><span style="color:#40EE76;">75% complete</span><span>100%</span></div>
+    <div style="height:${7*s}px;background:rgba(255,255,255,0.07);border-radius:${4*s}px;overflow:hidden;">
+      <div style="height:100%;width:75%;background:linear-gradient(90deg,#5C5CC0,#3AC2FF);border-radius:${4*s}px;position:relative;">
+        <div style="position:absolute;right:0;top:0;bottom:0;width:${4*s}px;background:rgba(255,255,255,0.3);border-radius:0 ${4*s}px ${4*s}px 0;"></div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:${3*s}px;">
+    ${SYSTEMS.map(sys=>`
+      <div style="display:flex;align-items:center;gap:${6*s}px;padding:${3*s}px ${5*s}px;background:rgba(255,255,255,0.02);border-radius:${2*s}px;">
+        <div style="width:${7*s}px;height:${7*s}px;border-radius:50%;background:${sys.status==='complete'?'#40EE76':'#F5A623'};flex-shrink:0;"></div>
+        <div style="flex:1;font-size:${6.5*s}px;color:#C8C8D8;">${sys.name}</div>
+        <div style="font-size:${5.5*s}px;color:#8888AA;">${sys.type}</div>
+        <div style="font-size:${5.5*s}px;color:${sys.status==='complete'?'#40EE76':'#F5A623'};min-width:${30*s}px;text-align:right;">${sys.status==='complete'?sys.date:'Aug 2026'}</div>
+      </div>`).join('')}
+  </div>
+  <div style="position:absolute;bottom:${6*s}px;left:${12*s}px;font-size:${5.5*s}px;color:#555580;">Source: Glazers · SIA Register · Jul 2026</div>
+</div>`;
+
+R['3-4'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${9*s}px ${12*s}px;font-family:'Inter',sans-serif;">
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:${7.5*s}px;font-weight:600;color:#fff;line-height:1.3;margin-bottom:${8*s}px;">6 of 8 System Impact Assessments Complete Per Signed-Off Procedure</div>
+  <div style="border:1px solid rgba(92,92,192,0.3);border-radius:${4*s}px;overflow:hidden;">
+    <div style="display:grid;grid-template-columns:1fr ${38*s}px ${50*s}px ${38*s}px;background:rgba(92,92,192,0.3);padding:${3.5*s}px ${6*s}px;">
+      <div style="font-size:${6*s}px;font-family:'Space Grotesk',sans-serif;color:#3AC2FF;font-weight:600;">AI System</div>
+      <div style="font-size:${6*s}px;font-family:'Space Grotesk',sans-serif;color:#3AC2FF;font-weight:600;">Type</div>
+      <div style="font-size:${6*s}px;font-family:'Space Grotesk',sans-serif;color:#3AC2FF;font-weight:600;">SIA Status</div>
+      <div style="font-size:${6*s}px;font-family:'Space Grotesk',sans-serif;color:#3AC2FF;font-weight:600;">Date</div>
+    </div>
+    ${SYSTEMS.map((sys,i)=>`
+      <div style="display:grid;grid-template-columns:1fr ${38*s}px ${50*s}px ${38*s}px;padding:${3.5*s}px ${6*s}px;background:${i%2===0?'rgba(255,255,255,0.02)':'transparent'};border-top:1px solid rgba(92,92,192,0.12);">
+        <div style="font-size:${6.5*s}px;color:#C8C8D8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:${4*s}px;">${sys.name}</div>
+        <div style="font-size:${5.5*s}px;color:#8888AA;">${sys.type.replace('Third-party','3rd party')}</div>
+        <div style="display:flex;align-items:center;gap:${3*s}px;">
+          <div style="width:${5*s}px;height:${5*s}px;border-radius:50%;background:${sys.status==='complete'?'#40EE76':'#F5A623'};flex-shrink:0;"></div>
+          <div style="font-size:${5.5*s}px;color:${sys.status==='complete'?'#40EE76':'#F5A623'};">${sys.status==='complete'?'Complete':'In Progress'}</div>
+        </div>
+        <div style="font-size:${5.5*s}px;color:#555580;">${sys.date}</div>
+      </div>`).join('')}
+  </div>
+  <div style="position:absolute;bottom:${6*s}px;left:${12*s}px;font-size:${5.5*s}px;color:#555580;">Source: Glazers · SIA Register · Jul 2026</div>
+</div>`;
+
+R['3-5'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${9*s}px ${12*s}px;font-family:'Inter',sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${8*s}px;">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:${7.5*s}px;font-weight:600;color:#fff;line-height:1.3;max-width:70%;">6 of 8 System Impact Assessments Complete Per Signed-Off Procedure</div>
+    <div style="display:flex;gap:${6*s}px;">
+      <div style="text-align:center;"><div style="font-family:'Space Grotesk',sans-serif;font-size:${14*s}px;font-weight:700;color:#40EE76;">6</div><div style="font-size:${5.5*s}px;color:#8888AA;">Done</div></div>
+      <div style="text-align:center;"><div style="font-family:'Space Grotesk',sans-serif;font-size:${14*s}px;font-weight:700;color:#F5A623;">2</div><div style="font-size:${5.5*s}px;color:#8888AA;">Active</div></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:${8*s}px;">
+    <div>
+      <div style="display:flex;align-items:center;gap:${6*s}px;margin-bottom:${5*s}px;">
+        <div style="height:${2*s}px;width:${14*s}px;background:#40EE76;border-radius:1px;"></div>
+        <div style="font-size:${6.5*s}px;font-weight:600;color:#40EE76;font-family:'Space Grotesk',sans-serif;">Complete (6)</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:${4*s}px;">
+        ${SYSTEMS.filter(s=>s.status==='complete').map(sys=>`
+          <div style="background:rgba(64,238,118,0.1);border:1px solid rgba(64,238,118,0.35);border-radius:${12*s}px;padding:${2.5*s}px ${8*s}px;display:flex;align-items:center;gap:${3*s}px;">
+            <div style="width:${4.5*s}px;height:${4.5*s}px;border-radius:50%;background:#40EE76;"></div>
+            <div style="font-size:${6*s}px;color:#C8C8D8;white-space:nowrap;">${sys.name}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;gap:${6*s}px;margin-bottom:${5*s}px;">
+        <div style="height:${2*s}px;width:${14*s}px;background:#F5A623;border-radius:1px;"></div>
+        <div style="font-size:${6.5*s}px;font-weight:600;color:#F5A623;font-family:'Space Grotesk',sans-serif;">In Progress (2) · Target: Aug 2026</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:${4*s}px;">
+        ${SYSTEMS.filter(s=>s.status==='in-progress').map(sys=>`
+          <div style="background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.35);border-radius:${12*s}px;padding:${2.5*s}px ${8*s}px;display:flex;align-items:center;gap:${3*s}px;">
+            <div style="width:${4.5*s}px;height:${4.5*s}px;border-radius:50%;background:#F5A623;"></div>
+            <div style="font-size:${6*s}px;color:#C8C8D8;white-space:nowrap;">${sys.name}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:${6*s}px;left:${12*s}px;font-size:${5.5*s}px;color:#555580;">Source: Glazers · SIA Register · Jul 2026</div>
+</div>`;
+
+// ── SLIDE 4: PROCESS FLOW ────────────────────────────────────────────────────
+R['4-1'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${9*s}px ${12*s}px;font-family:'Inter',sans-serif;">
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:${7.5*s}px;font-weight:600;color:#fff;margin-bottom:${8*s}px;line-height:1.3;">Key Next Steps to Maintain ISO 42001 Momentum</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:${5*s}px;">
+    ${STEPS.map(step=>`
+      <div style="background:rgba(92,92,192,0.1);border:1px solid rgba(92,92,192,0.3);border-radius:${4*s}px;padding:${7*s}px ${6*s}px;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:${4*s}px;right:${5*s}px;font-family:'Space Grotesk',sans-serif;font-size:${7*s}px;font-weight:700;color:rgba(92,92,192,0.4);">${step.num}</div>
+        <div style="color:#3AC2FF;width:${14*s}px;height:${14*s}px;margin-bottom:${4*s}px;">${IC[step.icon]||IC.flag}</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:${6.5*s}px;font-weight:600;color:#fff;margin-bottom:${2.5*s}px;line-height:1.3;">${step.title}</div>
+        <div style="font-size:${5.5*s}px;color:#8888AA;line-height:1.35;margin-bottom:${3*s}px;">${step.detail}</div>
+        <div style="font-size:${5*s}px;color:#5C5CC0;font-family:'Space Grotesk',sans-serif;">${step.clause}</div>
+      </div>`).join('')}
+  </div>
+  <div style="position:absolute;bottom:${6*s}px;left:${12*s}px;font-size:${5.5*s}px;color:#555580;">Source: ISO 42001:2023 Standard</div>
+</div>`;
+
+R['4-2'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${9*s}px ${14*s}px ${9*s}px ${30*s}px;font-family:'Inter',sans-serif;">
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:${7.5*s}px;font-weight:600;color:#fff;margin-bottom:${7*s}px;line-height:1.3;">Key Next Steps to Maintain ISO 42001 Momentum</div>
+  <div style="position:absolute;left:${19*s}px;top:${26*s}px;bottom:${16*s}px;width:${2*s}px;background:linear-gradient(180deg,#5C5CC0,rgba(92,92,192,0.2));"></div>
+  <div style="display:flex;flex-direction:column;gap:${5.5*s}px;">
+    ${STEPS.map((step,i)=>`
+      <div style="display:flex;align-items:center;gap:${9*s}px;position:relative;">
+        <div style="position:absolute;left:${-14*s}px;width:${12*s}px;height:${12*s}px;background:#5C5CC0;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:${1.5*s}px solid #3AC2FF;">
+          <div style="color:#fff;width:${7*s}px;height:${7*s}px;">${IC[step.icon]||IC.flag}</div>
+        </div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:${5*s}px;margin-bottom:${1.5*s}px;">
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:${6.5*s}px;font-weight:600;color:#fff;">${step.title}</div>
+            <div style="font-size:${5*s}px;color:#5C5CC0;background:rgba(92,92,192,0.15);border:1px solid rgba(92,92,192,0.3);padding:${1*s}px ${4*s}px;border-radius:6px;">${step.clause}</div>
+          </div>
+          <div style="font-size:${5.8*s}px;color:#8888AA;">${step.detail}</div>
+        </div>
+      </div>`).join('')}
+  </div>
+  <div style="position:absolute;bottom:${6*s}px;left:${14*s}px;font-size:${5.5*s}px;color:#555580;">Source: ISO 42001:2023 Standard</div>
+</div>`;
+
+R['4-3'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${9*s}px ${12*s}px;font-family:'Inter',sans-serif;">
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:${7.5*s}px;font-weight:600;color:#fff;margin-bottom:${7*s}px;line-height:1.3;">Key Next Steps to Maintain ISO 42001 Momentum</div>
+  <div style="display:flex;flex-direction:column;gap:${4.5*s}px;">
+    ${STEPS.map((step,i)=>`
+      <div style="display:flex;align-items:center;gap:${7*s}px;padding:${4*s}px ${6*s}px;background:rgba(255,255,255,0.02);border:1px solid rgba(92,92,192,0.15);border-radius:${3*s}px;">
+        <div style="color:#3AC2FF;width:${13*s}px;height:${13*s}px;flex-shrink:0;">${IC[step.icon]||IC.flag}</div>
+        <div style="flex:1;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:${6.5*s}px;font-weight:600;color:#fff;margin-bottom:${1*s}px;">${step.title}</div>
+          <div style="font-size:${5.8*s}px;color:#8888AA;">${step.detail}</div>
+        </div>
+        <div style="font-size:${5*s}px;color:#5C5CC0;background:rgba(92,92,192,0.15);border:1px solid rgba(92,92,192,0.25);padding:${2*s}px ${5*s}px;border-radius:${6*s}px;white-space:nowrap;">${step.clause}</div>
+      </div>`).join('')}
+  </div>
+  <div style="position:absolute;bottom:${6*s}px;left:${12*s}px;font-size:${5.5*s}px;color:#555580;">Source: ISO 42001:2023 Standard</div>
+</div>`;
+
+R['4-4'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${9*s}px ${12*s}px;font-family:'Inter',sans-serif;">
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:${7.5*s}px;font-weight:600;color:#fff;margin-bottom:${7*s}px;line-height:1.3;">Key Next Steps to Maintain ISO 42001 Momentum</div>
+  <div style="display:flex;gap:${10*s}px;">
+    <div style="flex:1;background:rgba(58,194,255,0.06);border:1px solid rgba(58,194,255,0.2);border-radius:${4*s}px;padding:${8*s}px ${9*s}px;">
+      <div style="font-size:${6.5*s}px;font-weight:700;color:#3AC2FF;font-family:'Space Grotesk',sans-serif;margin-bottom:${7*s}px;padding-bottom:${4*s}px;border-bottom:1px solid rgba(58,194,255,0.2);">⚡ Immediate Actions</div>
+      ${STEPS.slice(0,2).map(step=>`
+        <div style="margin-bottom:${6*s}px;">
+          <div style="display:flex;align-items:center;gap:${4*s}px;margin-bottom:${2*s}px;">
+            <div style="color:#3AC2FF;width:${11*s}px;height:${11*s}px;flex-shrink:0;">${IC[step.icon]||IC.flag}</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:${6.5*s}px;font-weight:600;color:#fff;">${step.title}</div>
+          </div>
+          <div style="font-size:${5.8*s}px;color:#8888AA;padding-left:${15*s}px;">${step.detail}</div>
+          <div style="font-size:${5*s}px;color:#5C5CC0;padding-left:${15*s}px;margin-top:${1.5*s}px;">${step.clause}</div>
+        </div>`).join('')}
+    </div>
+    <div style="flex:1;background:rgba(92,92,192,0.06);border:1px solid rgba(92,92,192,0.2);border-radius:${4*s}px;padding:${8*s}px ${9*s}px;">
+      <div style="font-size:${6.5*s}px;font-weight:700;color:#5C5CC0;font-family:'Space Grotesk',sans-serif;margin-bottom:${7*s}px;padding-bottom:${4*s}px;border-bottom:1px solid rgba(92,92,192,0.2);">🔄 Ongoing Programme</div>
+      ${STEPS.slice(2).map(step=>`
+        <div style="margin-bottom:${5*s}px;">
+          <div style="display:flex;align-items:center;gap:${4*s}px;margin-bottom:${1.5*s}px;">
+            <div style="color:#5C5CC0;width:${10*s}px;height:${10*s}px;flex-shrink:0;">${IC[step.icon]||IC.flag}</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:${6*s}px;font-weight:600;color:#C8C8D8;">${step.title}</div>
+          </div>
+          <div style="font-size:${5.5*s}px;color:#555580;padding-left:${14*s}px;">${step.clause}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+  <div style="position:absolute;bottom:${6*s}px;left:${12*s}px;font-size:${5.5*s}px;color:#555580;">Source: ISO 42001:2023 Standard</div>
+</div>`;
+
+R['4-5'] = (s) => `
+<div style="position:relative;width:100%;height:100%;background:#1E1847;overflow:hidden;padding:${9*s}px ${10*s}px;font-family:'Inter',sans-serif;">
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:${7.5*s}px;font-weight:600;color:#fff;margin-bottom:${7*s}px;line-height:1.3;">Key Next Steps to Maintain ISO 42001 Momentum</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:${4*s}px 0;">
+    ${STEPS.map((step,i)=>`
+      <div style="margin:0 ${2*s}px;background:rgba(92,92,192,${i<3?'0.15':'0.08'});border:1px solid rgba(92,92,192,${i<3?'0.4':'0.25'});border-radius:${4*s}px;padding:${6*s}px ${7*s}px;display:flex;flex-direction:column;gap:${3*s}px;position:relative;">
+        ${i<3?`<div style="position:absolute;top:-${1*s}px;left:50%;transform:translateX(-50%);width:${24*s}px;height:${2*s}px;background:#3AC2FF;border-radius:0 0 1px 1px;"></div>`:''}
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="color:${i<3?'#3AC2FF':'#5C5CC0'};width:${13*s}px;height:${13*s}px;">${IC[step.icon]||IC.flag}</div>
+          <div style="font-size:${5*s}px;color:#5C5CC0;background:rgba(92,92,192,0.2);padding:${1.5*s}px ${4*s}px;border-radius:${4*s}px;">${step.clause}</div>
+        </div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:${6.5*s}px;font-weight:600;color:#fff;line-height:1.25;">${step.title}</div>
+        <div style="font-size:${5.5*s}px;color:#8888AA;line-height:1.35;">${step.detail}</div>
+      </div>`).join('')}
+  </div>
+  <div style="position:absolute;bottom:${6*s}px;left:${10*s}px;font-size:${5.5*s}px;color:#555580;">Source: ISO 42001:2023 Standard</div>
+</div>`;
+
+// ─── STATE & INTERACTIONS ────────────────────────────────────────────────────
+const selections = { 1:null, 2:null, 3:null, 4:null };
+
+function updateUI() {
+  const count = Object.values(selections).filter(Boolean).length;
+  document.getElementById('sel-count').textContent = count;
+  document.getElementById('confirm-btn').disabled = count < 4;
+}
+
+function buildGallery() {
+  const container = document.getElementById('sections');
+  SLIDES.forEach(slide => {
+    const variants = VARIANTS[slide.number];
+    const sec = document.createElement('div');
+    sec.className = 'section';
+    sec.innerHTML = `
+      <div class="section-label">
+        <span class="slide-num">Slide ${slide.number}</span>
+        <span class="slide-title">${slide.title}</span>
+        <span class="shape-tag">${slide.shape}</span>
+      </div>
+      <div class="carousel-wrapper">
+        <button class="scroll-btn left" onclick="scrollC(${slide.number},-1)">‹</button>
+        <div class="carousel" id="carousel-${slide.number}">
+          ${variants.map(v=>`
+            <div class="card" id="card-${v.id}" tabindex="0"
+                 onclick="pick(${slide.number},'${v.id}')"
+                 onkeydown="if(event.key==='Enter')pick(${slide.number},'${v.id}')">
+              <div class="tooltip">${v.desc}</div>
+              <div class="slide-preview">${R[v.id]?R[v.id](1):''}</div>
+              <div class="card-meta">
+                <span class="card-label">${v.label}</span>
+                <span class="card-style">${v.style}</span>
+              </div>
+            </div>`).join('')}
+        </div>
+        <button class="scroll-btn right" onclick="scrollC(${slide.number},1)">›</button>
+      </div>`;
+    container.appendChild(sec);
+  });
+}
+
+function scrollC(n,d) {
+  document.getElementById(`carousel-${n}`).scrollBy({left:d*340,behavior:'smooth'});
+}
+
+function pick(slideNum, variantId) {
+  const prev = selections[slideNum];
+  if(prev) document.getElementById(`card-${prev}`)?.classList.remove('selected');
+  if(prev===variantId) { selections[slideNum]=null; }
+  else { selections[slideNum]=variantId; document.getElementById(`card-${variantId}`)?.classList.add('selected'); }
+  updateUI();
+}
+
+function confirmSelections() {
+  const payload = {
+    confirmed: new Date().toISOString(),
+    deck:'AIMS Implementation Update', company:'Glazers',
+    selections: Object.entries(selections).map(([sn,vid])=>{
+      const slide=SLIDES[parseInt(sn)-1];
+      const v=VARIANTS[parseInt(sn)]?.find(x=>x.id===vid);
+      return { slide:parseInt(sn), title:slide?.title, variant_id:vid, label:v?.label, style:v?.style };
+    })
+  };
+  const json=JSON.stringify(payload,null,2);
+  document.getElementById('selections-json').textContent=json;
+  document.getElementById('confirm-modal').classList.add('open');
+  localStorage.setItem('glazers-aims-selections',json);
+}
+
+function downloadSelections() {
+  const json=document.getElementById('selections-json').textContent;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  a.download='selections.json'; a.click();
+}
+
+function closeModal() { document.getElementById('confirm-modal').classList.remove('open'); }
+
+function openPreview() {
+  const c=document.getElementById('preview-slides');
+  c.innerHTML=''; let n=0;
+  SLIDES.forEach(slide=>{
+    const vid=selections[slide.number];
+    const lbl=vid?VARIANTS[slide.number].find(v=>v.id===vid)?.label:null;
+    if(vid) n++;
+    const w=document.createElement('div');
+    w.className='preview-slide-wrap';
+    w.innerHTML=vid&&R[vid]
+      ?`<div style="background:#1E1847;border-radius:8px;overflow:hidden;aspect-ratio:16/9;position:relative;">${R[vid](2.6)}</div>
+         <div class="preview-label">Slide ${slide.number} · ${slide.title} <span style="color:#3AC2FF;">[${lbl}]</span></div>`
+      :`<div style="background:#0E0D2A;border:1px dashed rgba(92,92,192,0.3);border-radius:8px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#555580;font-size:14px;">No layout selected for Slide ${slide.number}</div>
+         <div class="preview-label">Slide ${slide.number} · ${slide.title}</div>`;
+    c.appendChild(w);
+  });
+  document.getElementById('preview-sel-count').textContent=n;
+  document.getElementById('preview-modal').classList.add('open');
+}
+
+function closePreview() { document.getElementById('preview-modal').classList.remove('open'); }
+
+buildGallery();
+updateUI();
+
+const saved=localStorage.getItem('glazers-aims-selections');
+if(saved){try{const d=JSON.parse(saved);d.selections?.forEach(s=>{if(s.variant_id){selections[s.slide]=s.variant_id;document.getElementById(`card-${s.variant_id}`)?.classList.add('selected');}});updateUI();}catch(e){}}
+</script>
+</body>
+</html>

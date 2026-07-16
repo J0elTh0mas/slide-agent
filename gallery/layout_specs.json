@@ -1,0 +1,54 @@
+{
+  "generated": "2026-07-13",
+  "deck_title": "AIMS Implementation Update",
+  "slides": [
+    {
+      "number": 1,
+      "action_title": "AIMS Implementation Update",
+      "content_shape": "title",
+      "variants": [
+        {"variant_id": "1-1", "label": "Left-anchor", "icon_style": "icon-accent", "description": "Large title left-aligned with vertical accent bar, company and date anchored bottom-right."},
+        {"variant_id": "1-2", "label": "Centred", "icon_style": "icon-accent", "description": "Everything centred. Shield icon top, title, ISO tag pill, date below."},
+        {"variant_id": "1-3", "label": "Split panel", "icon_style": "icon-driven", "description": "Left 42% accent-purple panel with title. Right dark panel with decorative grid and shield."},
+        {"variant_id": "1-4", "label": "Icon hero", "icon_style": "icon-driven", "description": "Large shield icon dominates upper half. Title and company below. Minimal."},
+        {"variant_id": "1-5", "label": "Horizontal rule", "icon_style": "icon-accent", "description": "Thin accent line divides slide. Company/ISO tag above line, large title below."}
+      ]
+    },
+    {
+      "number": 2,
+      "action_title": "ISO 42001 Governance Framework Is Established and Signed Off",
+      "content_shape": "narrative",
+      "variants": [
+        {"variant_id": "2-1", "label": "Big numbers", "icon_style": "icon-accent", "description": "4 and 10 rendered as giant accent numbers with labels. Third card for doc control. Authority through numbers."},
+        {"variant_id": "2-2", "label": "Icon cards", "icon_style": "icon-driven", "description": "Three cards: Policies (lock icon), Procedures (file-text icon), Doc Control (check icon). McKinsey scanning speed."},
+        {"variant_id": "2-3", "label": "Left/right split", "icon_style": "icon-accent", "description": "Left: narrative headline and two-line summary. Right: stat box with 4 policies / 10 procedures in accent colour."},
+        {"variant_id": "2-4", "label": "Checklist", "icon_style": "icon-accent", "description": "Vertical checklist: each deliverable as a row with green circle-check icon and label."},
+        {"variant_id": "2-5", "label": "Headline + bullets", "icon_style": "icon-accent", "description": "Classic consulting layout: action title top, three tight bullet points below, accent rule left."}
+      ]
+    },
+    {
+      "number": 3,
+      "action_title": "6 of 8 System Impact Assessments Complete Per Signed-Off Procedure",
+      "content_shape": "status-update",
+      "variants": [
+        {"variant_id": "3-1", "label": "Card grid", "icon_style": "icon-accent", "description": "2x4 grid of system cards. Green left-border = complete. Amber left-border = in progress."},
+        {"variant_id": "3-2", "label": "Split complete/pending", "icon_style": "icon-driven", "description": "Left column: completed systems in green. Right column: in-progress in amber. Clear visual separation."},
+        {"variant_id": "3-3", "label": "Progress dashboard", "icon_style": "icon-accent", "description": "Large 6/8 counter top-centre with progress bar. System list below with RAG dots."},
+        {"variant_id": "3-4", "label": "Table rows", "icon_style": "icon-accent", "description": "Clean table: System name | Status pill | Icon. Alternating row shading. Familiar, scannable."},
+        {"variant_id": "3-5", "label": "Swimlane", "icon_style": "infographic", "description": "Two horizontal swimlanes: Completed (6 chips, green) and In Progress (2 chips, amber)."}
+      ]
+    },
+    {
+      "number": 4,
+      "action_title": "Key Next Steps to Maintain ISO 42001 Momentum",
+      "content_shape": "process-flow",
+      "variants": [
+        {"variant_id": "4-1", "label": "Numbered steps", "icon_style": "icon-driven", "description": "Six numbered cards in a 3x2 grid, each with an icon and short label. Sequential and scannable."},
+        {"variant_id": "4-2", "label": "Vertical timeline", "icon_style": "infographic", "description": "Left-side timeline spine with icon nodes. Step label right of each node. Classic roadmap feel."},
+        {"variant_id": "4-3", "label": "Priority list", "icon_style": "icon-accent", "description": "6 rows: icon + bold action + brief sub-text. High information density, still executive."},
+        {"variant_id": "4-4", "label": "Chevron flow", "icon_style": "infographic", "description": "3 chevrons top row + 3 bottom. Each with icon and label. Direction implies sequence."},
+        {"variant_id": "4-5", "label": "Two-phase split", "icon_style": "icon-accent", "description": "Left: Immediate (complete SIAs, risk treatment). Right: Ongoing (audit, review, certification). Two-column with divider."}
+      ]
+    }
+  ]
+}

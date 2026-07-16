@@ -1,0 +1,20 @@
+{
+  "company_name": "Glazers",
+  "colors": {
+    "background": "#1E1847",
+    "primary": "#5C5CC0",
+    "dark": "#040405",
+    "neutral": "#333333",
+    "success": "#40EE76",
+    "accent_blue": "#3AC2FF",
+    "accent_red": "#FF3666"
+  },
+  "fonts": {
+    "heading": "Space Grotesk",
+    "heading_alt": "CPX Unbounded",
+    "body": "Inter Light",
+    "caption": "Inter Light"
+  },
+  "logo_path": "brand/logo.png",
+  "dark_theme": true
+}

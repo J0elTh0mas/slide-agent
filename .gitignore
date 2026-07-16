@@ -1,0 +1,9 @@
+# Version snapshots (can be large)
+versions/
+
+# Output PPTX files
+output/
+
+# Temp files
+*.tmp
+*.log
